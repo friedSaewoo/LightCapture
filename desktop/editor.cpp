@@ -161,6 +161,7 @@ Editor::Editor(QString path) : dataPath(std::move(path)) {
         auto chip = new QToolButton;
         chip->setAccessibleName(QString("색상 %1").arg(color));
         chip->setToolTip(color);
+        chip->setProperty("ink", QColor(color));
         chip->setFixedSize(20, 24);
         chip->setCheckable(true);
         chip->setChecked(color == colors[0]);
@@ -193,6 +194,14 @@ Editor::Editor(QString path) : dataPath(std::move(path)) {
     railLayout->addStretch();
     row->addWidget(penRail);
     canvas = new Canvas;
+    auto refreshPalette = [palette](QColor ink) {
+        palette->setExclusive(false);
+        for (auto chip : palette->buttons())
+            chip->setChecked(chip->property("ink").value<QColor>() == ink);
+        palette->setExclusive(true);
+    };
+    connect(canvas, &Canvas::inkChanged, this, refreshPalette);
+    refreshPalette(canvas->ink());
     row->addWidget(canvas, 1);
     auto side = new QWidget;
     side->setObjectName("historyPanel");

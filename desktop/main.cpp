@@ -43,7 +43,7 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setOrganizationName("LightCapture");
     app.setApplicationName("LightCapture");
-    app.setApplicationVersion("1.2.0-preview.1");
+    app.setApplicationVersion("1.2.0-preview.2");
     app.setQuitOnLastWindowClosed(false);
     app.setWindowIcon(captureIcon());
     QPalette palette = app.palette();

@@ -3,6 +3,7 @@
 #include <QClipboard>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QSettings>
 #include <QTextDocument>
 #include <QTextEdit>
 #include <algorithm>
@@ -10,6 +11,13 @@
 
 namespace lc {
 Canvas::Canvas(QWidget *parent) : QWidget(parent) {
+    QSettings settings;
+    for (size_t i = 0; i < toolColors.size(); ++i) {
+        const auto saved = settings.value(QString("toolColors/%1").arg(i), "#172033").toString();
+        const QColor ink(saved);
+        toolColors[i] = ink.isValid() ? ink : QColor("#172033");
+    }
+    color = toolColors[static_cast<size_t>(tool)];
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
     setAccessibleName("이미지 편집 영역");
@@ -46,10 +54,31 @@ void Canvas::load(QImage next) {
 void Canvas::setTool(Tool next) {
     commitText();
     tool = next;
+    color = toolColors[static_cast<size_t>(tool)];
+    emit inkChanged(color);
     selected = {};
     patch = {};
     dragging = false;
     update();
+}
+
+void Canvas::setInk(QColor next) {
+    if (!next.isValid()) return;
+    color = next;
+    toolColors[static_cast<size_t>(tool)] = color;
+    QSettings settings;
+    settings.setValue(QString("toolColors/%1").arg(static_cast<size_t>(tool)), color.name());
+    if (text) {
+        auto savedCursor = text->textCursor();
+        auto cursor = savedCursor;
+        cursor.select(QTextCursor::Document);
+        QTextCharFormat format;
+        format.setForeground(color);
+        cursor.mergeCharFormat(format);
+        text->setTextCursor(savedCursor);
+        text->setTextColor(color);
+    }
+    emit inkChanged(color);
 }
 
 void Canvas::apply(QImage next, QRect keepSelection) {
@@ -359,6 +388,11 @@ void Canvas::commitText(bool accept) {
         doc.setDefaultFont(font);
         doc.setDefaultStyleSheet("body { color: " + color.name() + "; }");
         doc.setPlainText(value);
+        QTextCursor cursor(&doc);
+        cursor.select(QTextCursor::Document);
+        QTextCharFormat format;
+        format.setForeground(color);
+        cursor.mergeCharFormat(format);
         doc.setTextWidth(textArea.width());
         {
             QPainter painter(&next);

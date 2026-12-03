@@ -5,9 +5,13 @@ LightCapture의 화면 캡처와 편집을 macOS와 Linux에서 사용할 수 �
 ## 설치와 캡처
 
 - **macOS**에서 ZIP을 풀고 `LightCapture.app`을 응용 프로그램 폴더에 넣습니다. 미리보기 빌드는 개발자 ID 서명과 Apple 공증을 사용하지 않아 시스템 정책에 따라 열기가 제한될 수 있습니다. 첫 캡처에서 시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음의 LightCapture 권한을 확인합니다.
-- **Ubuntu 24.04 x64**에서 `sudo apt install ./LightCapture-1.2.0-preview.1-ubuntu24.04-amd64.deb`를 실행합니다. 앱 메뉴의 LightCapture 또는 `lightcapture` 명령으로 엽니다.
+- **Ubuntu 24.04 x64**에서 `sudo apt install ./LightCapture-1.2.0-preview.2-ubuntu24.04-amd64.deb`를 실행합니다. 앱 메뉴의 LightCapture 또는 `lightcapture` 명령으로 엽니다.
 - **macOS·X11**에서 **Ctrl+Shift+X** 또는 상단 **영역 캡처**를 누릅니다. 마우스가 있는 모니터에서 드래그하거나 **현재 화면**을 누릅니다. 전역 단축키는 상단 **단축키**에서 바꿀 수 있습니다.
 - **Linux Wayland**에서 **영역 캡처**를 누르면 데스크톱의 캡처 선택창이 열립니다. 영역 선택 항목은 포털의 구현에 따라 달라집니다. 키보드 설정에서 **사용자 지정 단축키**에 `lightcapture --capture`를 연결할 수 있습니다.
+
+## 도구별 색상
+
+펜·텍스트·도형은 각각 마지막으로 선택한 색을 기억합니다. 펜에서 빨강, 텍스트에서 검정을 고르면 도구를 전환할 때 해당 색과 팔레트 표시를 불러옵니다. 재실행 후에도 각 도구의 색을 유지합니다.
 
 ## 편집과 GIF 저장
 

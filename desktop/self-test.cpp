@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QImageReader>
 #include <QMouseEvent>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QThread>
 
@@ -28,6 +29,8 @@ void drag(lc::Canvas *canvas, QPointF a, QPointF b) {
 int selfTest(const QString &previewPath) {
     QTemporaryDir data;
     if (!require(data.isValid(), "isolated data directory")) return 1;
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, data.path());
     QImage image(320, 180, QImage::Format_RGB32);
     image.fill(QColor("#93c5fd"));
     lc::Editor editor(data.path());
@@ -36,6 +39,27 @@ int selfTest(const QString &previewPath) {
     QApplication::processEvents();
     auto canvas = editor.editorCanvas();
     const QPointF origin((canvas->width() - 320) / 2., (canvas->height() - 180) / 2.);
+    canvas->setTool(lc::Tool::Pen);
+    canvas->setInk(Qt::red);
+    canvas->setTool(lc::Tool::Text);
+    if (!require(canvas->ink() == QColor("#172033"), "text starts with independent black")) return 1;
+    canvas->setInk(Qt::black);
+    canvas->setTool(lc::Tool::Box);
+    canvas->setInk(Qt::blue);
+    canvas->setTool(lc::Tool::Pen);
+    if (!require(canvas->ink() == Qt::red, "pen remembers red after text and rectangle")) return 1;
+    drag(canvas, origin + QPointF(10, 10), origin + QPointF(70, 10));
+    if (!require(canvas->pixels().pixelColor(40, 10) == Qt::red, "remembered pen color is rendered")) return 1;
+    canvas->undo();
+    canvas->setTool(lc::Tool::Text);
+    if (!require(canvas->ink() == Qt::black, "text remembers black")) return 1;
+    canvas->setTool(lc::Tool::Box);
+    if (!require(canvas->ink() == Qt::blue, "rectangle remembers blue")) return 1;
+    lc::Canvas restoredColors;
+    restoredColors.setTool(lc::Tool::Pen);
+    if (!require(restoredColors.ink() == Qt::red, "pen color survives settings reload")) return 1;
+    restoredColors.setTool(lc::Tool::Text);
+    if (!require(restoredColors.ink() == Qt::black, "text color survives settings reload")) return 1;
     canvas->setTool(lc::Tool::Select);
     drag(canvas, origin + QPointF(40, 30), origin + QPointF(99, 79));
     if (!require(canvas->copyImage().size() == QSize(60, 50), "rectangle selection copy size")) return 1;

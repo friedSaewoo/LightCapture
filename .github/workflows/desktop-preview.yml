@@ -79,7 +79,7 @@ jobs:
           done
           giflib="$(brew --prefix giflib)"
           cp "$giflib/COPYING" LightCapture-macOS/Licenses/GIFLIB.txt
-          ditto -c -k --sequesterRsrc --keepParent LightCapture-macOS "artifacts/LightCapture-1.2.0-preview.1-macos-${{ matrix.arch }}.zip"
+          ditto -c -k --sequesterRsrc --keepParent LightCapture-macOS "artifacts/LightCapture-1.2.0-preview.2-macos-${{ matrix.arch }}.zip"
           mkdir extracted
           ditto -x -k artifacts/*.zip extracted
           codesign --verify --deep --strict extracted/LightCapture-macOS/LightCapture.app

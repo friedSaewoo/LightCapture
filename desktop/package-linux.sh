@@ -8,7 +8,7 @@ cmake --install "$build" --prefix "$stage/usr"
 mkdir -p "$stage/DEBIAN" "$output"
 cat > "$stage/DEBIAN/control" <<'EOF'
 Package: lightcapture
-Version: 1.2.0~preview.1
+Version: 1.2.0~preview.2
 Section: graphics
 Priority: optional
 Architecture: amd64
@@ -20,4 +20,4 @@ Description: Screen capture and image editing for Linux
  Wayland still capture uses the desktop screenshot portal.
 EOF
 strip "$stage/usr/bin/lightcapture"
-dpkg-deb --root-owner-group --build "$stage" "$output/LightCapture-1.2.0-preview.1-ubuntu24.04-amd64.deb"
+dpkg-deb --root-owner-group --build "$stage" "$output/LightCapture-1.2.0-preview.2-ubuntu24.04-amd64.deb"

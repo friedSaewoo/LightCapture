@@ -3,6 +3,7 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QTimer>
+#include <array>
 #include <deque>
 
 class QCheckBox;
@@ -20,6 +21,7 @@ class Canvas final : public QWidget {
     qsizetype undoBytes = 0;
     Tool tool = Tool::Pen;
     QColor color = QColor("#172033");
+    std::array<QColor, static_cast<size_t>(Tool::Erase) + 1> toolColors;
     int stroke = 5, resizeEdges = 0;
     bool filled = false, dragging = false;
     QPoint start, end;
@@ -52,7 +54,8 @@ public:
     void pasteFromClipboard();
     void load(QImage next);
     void setTool(Tool next);
-    void setInk(QColor next) { color = next; }
+    void setInk(QColor next);
+    QColor ink() const { return color; }
     void setStroke(int width) { stroke = width; }
     void setFill(bool fill) { filled = fill; }
     void commitText(bool accept = true);
@@ -63,6 +66,7 @@ public:
 
 signals:
     void edited();
+    void inkChanged(QColor color);
 };
 
 class HistoryList final : public QListWidget {
