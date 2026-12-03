@@ -48,6 +48,79 @@ static void preview(HWND window, const fs::path &path) {
     DeleteDC(mem);
     ReleaseDC(window, dc);
 }
+void App::verifyToolColors() {
+    const auto savedSettings = store.settings;
+    const auto savedTool = tool;
+    auto image = std::make_unique<Bitmap>(240, 140, PixelFormat32bppARGB);
+    {
+        Graphics g(image.get());
+        g.Clear(Color::White);
+    }
+    add(std::move(image));
+    std::array<uint32_t, (int)Tool::PixelSelect + 1> chosen{};
+    for (auto next : ToolbarTools) {
+        command(ID_TOOL + (UINT)next);
+        chosen[(int)next] = Palette[(int)next % PaletteCount].value;
+        setColor(chosen[(int)next]);
+    }
+    for (auto next : ToolbarTools) {
+        command(ID_TOOL + (UINT)next);
+        require(color == chosen[(int)next], "tool switch lost independently selected palette color");
+    }
+    command(ID_TOOL + (UINT)Tool::Pen);
+    command(ID_PALETTE + 3);
+    zoom = 1;
+    auto b = imageBounds();
+    canvasDown({b.left + 10, b.top + 15});
+    canvasMove({b.left + 80, b.top + 15});
+    canvasUp({b.left + 80, b.top + 15});
+    require(doc()->commands.back().color == Palette[3].value, "pen did not draw in its remembered red");
+    command(ID_TOOL + (UINT)Tool::Text);
+    command(ID_PALETTE);
+    b = imageBounds();
+    canvasDown({b.left + 20, b.top + 45});
+    canvasUp({b.left + 210, b.top + 110});
+    require(textInput && textDraft.color == Palette[0].value, "text draft ignored independent black");
+    SetWindowTextW(textInput, L"도구별 색상");
+    command(ID_TOOL + (UINT)Tool::Pen);
+    require(!textInput && color == Palette[3].value && doc()->commands.back().tool == Tool::Text &&
+                doc()->commands.back().color == Palette[0].value,
+            "switching to pen recolored text or failed to restore pen red");
+    command(ID_TOOL + (UINT)Tool::Select);
+    const auto selectColor = color;
+    selectedObject = (int)doc()->cursor - 1;
+    editText();
+    require(textInput && textDraft.color == Palette[0].value, "existing text lost its original color");
+    command(ID_PALETTE + 8);
+    require(textInput && textDraft.color == Palette[8].value && color == selectColor &&
+                store.settings.toolColors[(int)Tool::Pen] == Palette[3].value &&
+                store.settings.toolColors[(int)Tool::Text] == Palette[8].value,
+            "recoloring existing text contaminated another tool palette");
+    finishText(false);
+    command(ID_TOOL + (UINT)Tool::Pen);
+    require(color == Palette[3].value, "text editing changed the pen color");
+    command(ID_TOOL + (UINT)Tool::Text);
+    require(color == Palette[8].value, "text did not remember its newly chosen blue");
+    saveView();
+    Store reload(store.root);
+    require(reload.settings.toolColors == store.settings.toolColors &&
+                reload.settings.toolColors[(int)Tool::Text] == Palette[8].value &&
+                reload.settings.toolColors[(int)Tool::Pen] == Palette[3].value,
+            "tool color preferences did not survive restart");
+    while (!store.docs.empty())
+        removeHistory(0);
+    store.settings = savedSettings;
+    store.saveSettings();
+    setTool(savedTool);
+    std::ofstream result(store.root / L"tool-colors-verification.json");
+    result << "{\n  \"each_toolbar_tool_remembers_color\": true,\n"
+              "  \"red_pen_black_text_switch_commits_correct_color\": true,\n"
+              "  \"existing_text_recolor_preserves_other_tools\": true,\n"
+              "  \"tool_colors_survive_restart\": true,\n"
+              "  \"desktop_capture_performed\": false,\n"
+              "  \"system_clipboard_modified\": false\n}\n";
+}
+
 void App::verifyEditor() {
     require(aboutText().find(L"알캡") == std::wstring::npos, "about text still contains removed comparison");
     Bitmap displayFixture(8, 8, PixelFormat32bppARGB);

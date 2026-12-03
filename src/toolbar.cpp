@@ -110,6 +110,7 @@ void App::setTool(Tool next) {
     if (next != tool)
         clearPixelSelection();
     tool = next;
+    color = store.settings.toolColors[(int)tool];
     refreshToolbar();
     if (hadPenWidth != penWidthVisible())
         layout();
@@ -137,9 +138,12 @@ LRESULT CALLBACK App::penWidthProc(HWND h, UINT m, WPARAM w, LPARAM l, UINT_PTR 
     return DefSubclassProc(h, m, w, l);
 }
 void App::setColor(uint32_t next) {
-    color = next;
+    auto target = textInput ? Tool::Text : tool;
+    store.settings.toolColors[(int)target] = next;
+    if (target == tool)
+        color = next;
     if (textInput) {
-        textDraft.color = color;
+        textDraft.color = next;
         InvalidateRect(textInput, nullptr, TRUE);
     }
     refreshToolbar();
@@ -150,7 +154,8 @@ void App::paintToolbarButton(DRAWITEMSTRUCT *item) {
     UINT id = item->CtlID;
     bool palette = id >= ID_PALETTE && id < ID_PALETTE + PaletteCount;
     bool current = id == ID_COLOR;
-    bool selected = palette ? color == Palette[id - ID_PALETTE].value
+    auto activeColor = textInput ? textDraft.color : color;
+    bool selected = palette ? activeColor == Palette[id - ID_PALETTE].value
                             : !current && id >= ID_TOOL && id <= ID_TOOL + (UINT)Tool::PixelSelect &&
                                   (UINT)tool == id - ID_TOOL;
     bool hover = hoveredButton == item->hwndItem, pressed = (item->itemState & ODS_SELECTED) != 0;
@@ -167,7 +172,7 @@ void App::paintToolbarButton(DRAWITEMSTRUCT *item) {
                    : (hover || pressed) ? 0xfff0f4fa
                                         : theme::Window);
     if (palette || current) {
-        Gdiplus::SolidBrush paint(Color(current ? color : Palette[id - ID_PALETTE].value));
+        Gdiplus::SolidBrush paint(Color(current ? activeColor : Palette[id - ID_PALETTE].value));
         float inset = current ? 4 : 2;
         g.FillRectangle(&paint, r.left + inset, r.top + inset, w - inset * 2, h - inset * 2);
         Gdiplus::Pen edge(Color(0xff94a3b8), 1);

@@ -7,6 +7,7 @@
 #include <windows.h>
 #include <windowsx.h>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <climits>
 #include <commctrl.h>
@@ -33,7 +34,7 @@ using Gdiplus::Color;
 using Gdiplus::Graphics;
 using Image = std::unique_ptr<Bitmap>;
 inline const wchar_t *AppName = L"LightCapture";
-inline const wchar_t *Version = L"1.1.0";
+inline const wchar_t *Version = L"1.1.1";
 inline RECT normalized(POINT a, POINT b) {
     return {std::min(a.x, b.x), std::min(a.y, b.y), std::max(a.x, b.x), std::max(a.y, b.y)};
 }
@@ -711,6 +712,12 @@ struct Settings {
     int history = 100, fixedW = 800, fixedH = 600, delay = 0, jpeg = 95;
     std::wstring folder, external;
     uint32_t color = 0xffe5484d;
+    std::array<uint32_t, (int)Tool::PixelSelect + 1> toolColors = [] {
+        std::array<uint32_t, (int)Tool::PixelSelect + 1> colors{};
+        colors.fill(0xffe5484d);
+        colors[(int)Tool::Text] = 0xff111827;
+        return colors;
+    }();
     int tool = 1, stroke = 3, fontSize = 20, format = 0, fontStyle = 0;
     bool fill = false;
     std::wstring font = L"맑은 고딕", pattern = L"캡처_%Y-%m-%d_%H-%M-%S";

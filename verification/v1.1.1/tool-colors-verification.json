@@ -1,0 +1,8 @@
+{
+  "each_toolbar_tool_remembers_color": true,
+  "red_pen_black_text_switch_commits_correct_color": true,
+  "existing_text_recolor_preserves_other_tools": true,
+  "tool_colors_survive_restart": true,
+  "desktop_capture_performed": false,
+  "system_clipboard_modified": false
+}

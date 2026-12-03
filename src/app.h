@@ -301,6 +301,7 @@ class App {
     void startup(bool enabled);
     void verify();
     void verifyEditor();
+    void verifyToolColors();
     void verifyHistory();
     void verifyPaint();
     int canvasEdgeHit(POINT point);

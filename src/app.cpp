@@ -213,6 +213,7 @@ void App::hide() {
 }
 void App::saveView() {
     store.settings.color = color;
+    store.settings.toolColors[(int)tool] = color;
     store.settings.tool = (int)tool;
     store.settings.stroke = (int)stroke;
     store.settings.font = fontName;
@@ -256,8 +257,8 @@ static void item(HMENU m, UINT id, const wchar_t *name) {
 }
 void App::create(HINSTANCE inst, bool hidden) {
     instance = inst;
-    color = store.settings.color;
     tool = (Tool)store.settings.tool;
+    color = store.settings.toolColors[(int)tool];
     stroke = store.settings.stroke;
     fontName = store.settings.font;
     fontSize = store.settings.fontSize;

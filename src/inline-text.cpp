@@ -117,6 +117,7 @@ void App::startText(Command c) {
     SendMessageW(textInput, EM_SETLIMITTEXT, 500000, 0);
     updateTextStyle();
     SetWindowTextW(textInput, textDraft.text.c_str());
+    refreshToolbar();
     SendMessageW(textInput, EM_SETSEL, (WPARAM)-1, (LPARAM)-1);
     if (!testMode)
         SetFocus(textInput);
@@ -237,6 +238,7 @@ void App::finishText(bool accept) {
         DeleteObject(inputFont);
     inputFont = nullptr;
     textBackdrop.reset();
+    refreshToolbar();
     finishingText = false;
     if (accept && doc()) {
         if (!c.text.empty())

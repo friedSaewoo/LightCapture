@@ -1,0 +1,18 @@
+{
+  "Version": "1.1.1",
+  "PEMachine": "0x8664 AMD64",
+  "ExecutableSHA256": "2a2ac13b23b665f57fff069aa05d0b34d70ba98854810e797208660e5d88933c",
+  "ExecutableBytes": 2214400,
+  "CoreChecksPassed": 53,
+  "ClipboardPixelChecksPassed": 11,
+  "PixelSelectionChecksPassed": 86,
+  "PaintChecksPassed": 23,
+  "CanvasEditChecksPassed": 50,
+  "GifChecksPassed": 36,
+  "PerToolColorsPersist": true,
+  "RedPenBlackTextVerified": true,
+  "ExistingTextRecolorPreservesOtherTools": true,
+  "ComputerUseUsed": false,
+  "DesktopCapturePerformed": false,
+  "SystemClipboardModified": false
+}

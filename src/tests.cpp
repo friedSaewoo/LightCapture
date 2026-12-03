@@ -285,6 +285,25 @@ int wmain(int argc, wchar_t **argv) {
             legacy.saveSettings();
             check(GetPrivateProfileIntW(L"LightCapture", L"autoExport", 1, legacyIni.c_str()) == 0,
                   "settings persistence cannot re-enable automatic export");
+            check(legacy.settings.toolColors[(int)Tool::Text] == 0xff111827,
+                  "legacy shared palette migrates text to black");
+            check(legacy.settings.toolColors[(int)Tool::Pen] == legacy.settings.color,
+                  "legacy shared palette preserves pen color");
+            legacy.settings.toolColors[(int)Tool::Pen] = 0xffe5484d;
+            legacy.settings.toolColors[(int)Tool::Text] = 0xff111827;
+            legacy.settings.toolColors[(int)Tool::Rectangle] = 0xff2563eb;
+            legacy.saveSettings();
+            Store colorsReloaded(legacyRoot);
+            check(colorsReloaded.settings.toolColors == legacy.settings.toolColors,
+                  "per-tool colors persist across settings reload");
+            auto textLegacyRoot = root / L"legacy-text-settings";
+            fs::create_directories(textLegacyRoot);
+            auto textLegacyIni = textLegacyRoot / L"settings.ini";
+            WritePrivateProfileStringW(L"LightCapture", L"tool", L"7", textLegacyIni.c_str());
+            WritePrivateProfileStringW(L"LightCapture", L"color", L"0xff16a34a", textLegacyIni.c_str());
+            Store textLegacy(textLegacyRoot);
+            check(textLegacy.settings.toolColors[(int)Tool::Text] == 0xff16a34a,
+                  "legacy active text color is preserved");
             // Resident/image operations do not retain full-frame buffers between iterations.
             PROCESS_MEMORY_COUNTERS_EX before{sizeof(before)}, after{sizeof(after)};
             GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS *)&before, sizeof(before));

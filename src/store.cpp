@@ -64,6 +64,12 @@ void Store::loadSettings() {
                                (int)Tool::PixelSelect);
     if (settings.tool == (int)Tool::Reset)
         settings.tool = (int)Tool::Pen;
+    for (size_t i = 0; i < settings.toolColors.size(); ++i) {
+        auto key = L"toolColor" + std::to_wstring(i);
+        auto fallback =
+            i == (size_t)Tool::Text && settings.tool != (int)Tool::Text ? 0xff111827u : settings.color;
+        settings.toolColors[i] = GetPrivateProfileIntW(L"LightCapture", key.c_str(), fallback, p.c_str());
+    }
     settings.stroke = std::clamp((int)GetPrivateProfileIntW(L"LightCapture", L"stroke", 3, p.c_str()), 1, 80);
     settings.fontSize =
         std::clamp((int)GetPrivateProfileIntW(L"LightCapture", L"fontSize", 20, p.c_str()), 1, 200);
@@ -93,6 +99,10 @@ void Store::saveSettings() {
     n(L"jpeg", settings.jpeg);
     n(L"confirmRegion", settings.confirmRegion);
     n(L"color", (int)settings.color);
+    for (size_t i = 0; i < settings.toolColors.size(); ++i) {
+        auto key = L"toolColor" + std::to_wstring(i);
+        n(key.c_str(), (int)settings.toolColors[i]);
+    }
     n(L"tool", settings.tool);
     n(L"stroke", settings.stroke);
     n(L"fontSize", settings.fontSize);
